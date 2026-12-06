@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kobo words">
+<meta name="theme-color" content="#fafafb">
+<title>Kobo words</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2326282d'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='30' font-weight='700' fill='white' text-anchor='middle'%3EKw%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2326282d'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='30' font-weight='700' fill='white' text-anchor='middle'%3EKw%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#fafafb;--card:#fff;--ink:#16161a;--sub:#5c5c66;--mute:#8a8a94;--line:#f0f0f3;--bd:#dcdce2;
+--anth:linear-gradient(140deg,#3d4047 0%,#26282d 55%,#17181b 100%);
+--new:#b9b9c2;--learned:#2f9e44;--keep:#f08c00;--hard:#e03131}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px 8px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:8px}
+.ibtn{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(20,20,30,.08);position:relative}
+.search{flex:1;min-width:0;height:44px;border-radius:14px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;box-shadow:0 1px 2px rgba(20,20,30,.08)}
+.search input{flex:1;min-width:0;width:100%;border:0;outline:none;background:none;font-size:16px}
+.badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;border:2px solid var(--bg);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:32px;padding:0 8px 0 12px;border:0;border-radius:16px;background:#ececef;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+main{flex:1;padding:4px 16px 110px}
+h2.day{margin:14px 4px 8px;font-size:13px;font-weight:600;color:#6b6b75}
+.group{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(20,20,30,.06);overflow:hidden}
+.item{width:100%;padding:13px 14px 13px 12px;border:0;border-bottom:1px solid var(--line);background:none;display:flex;align-items:center;gap:9px;text-align:left}
+.item:last-child{border-bottom:0}
+.dot{width:6px;height:6px;border-radius:3px;flex:0 0 6px;align-self:flex-start;margin-top:8px}
+.dot.big{width:8px;height:8px;border-radius:4px;display:inline-block;vertical-align:middle;margin:0 10px 6px 0}
+.new{background:var(--new)}.learned{background:var(--learned)}.keep{background:var(--keep)}.hard{background:var(--hard)}
+.w{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.w.s{font-size:15px;line-height:1.45;font-weight:600;letter-spacing:0}
+.m{font-size:14px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.type{font-size:11px;color:var(--mute);flex:0 0 auto}
+.empty{text-align:center;color:var(--sub);margin:60px 20px}
+.quizbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center}
+.primary{width:100%;max-width:528px;height:58px;border:0;border-radius:20px;background:var(--anth);color:#fff;font-size:17px;font-weight:600;letter-spacing:.01em;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 24px rgba(20,20,30,.22)}
+.primary:disabled{opacity:.45}
+.back{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;position:sticky;top:0;background:var(--bg);z-index:5}
+.back .t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 1px 2px rgba(20,20,30,.06);display:flex;flex-direction:column;gap:10px}
+.big{font-size:32px;font-weight:700;line-height:1.2;letter-spacing:-.01em;word-break:break-word}
+.big.s{font-size:20px;font-weight:600;line-height:1.45;letter-spacing:0}
+.meta{font-size:12px;color:#6b6b75}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{height:36px;min-width:52px;padding:0 14px;border-radius:12px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:600}
+.tab.on{border:0;background:#26282d;color:#fff}
+.lbl{font-size:12px;font-weight:600;color:#6b6b75}
+.mean{font-size:17px;line-height:1.45;white-space:pre-wrap}
+.quote{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 1px 2px rgba(20,20,30,.06)}
+.quote q{display:block;font-style:italic;color:#2a2a32;line-height:1.55;quotes:none}
+.quote div{margin-top:8px;font-size:12px;color:#6b6b75}
+.ghost{height:48px;border:1px solid var(--bd);border-radius:14px;background:#fff;font-weight:600;padding:0 16px}
+.danger{color:#a32020}
+.qopt{border:0;border-radius:22px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:4px;background:#fff;box-shadow:0 1px 2px rgba(20,20,30,.08)}
+.qopt.dark{background:var(--anth);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px rgba(20,20,30,.18)}
+.qopt .h{display:flex;justify-content:space-between;align-items:baseline}
+.qopt .h b{font-size:22px}
+.mix{display:flex;gap:10px;margin-top:4px;font-size:13px;font-weight:600}
+.mix span{display:flex;align-items:center;gap:5px}
+.mix i{width:7px;height:7px;border-radius:4px;display:inline-block}
+.prog{height:6px;background:#ececef;border-radius:3px;overflow:hidden}
+.prog div{height:6px;background:#26282d;border-radius:3px;transition:width .2s}
+.opt{min-height:50px;padding:10px 14px;border-radius:14px;border:1px solid var(--bd);background:#fff;text-align:left;display:flex;gap:8px;align-items:center;font-size:15px}
+.opt.right{border:1.5px solid var(--learned);background:#e6f6e9;color:#1f6b2f;font-weight:600}
+.opt.wrong{border:1.5px solid var(--hard);background:#fdeaea;color:#a32020;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dark{border:0;border-radius:16px;background:var(--anth);color:#fff;font-weight:600;height:54px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.grade{height:64px;border:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700}
+.grade small{font-size:11px;font-weight:500;opacity:.85}
+.g-hard{background:#fdeaea;color:#a32020}.g-keep{background:#fff1dc;color:#8a4b00}.g-learned{background:#e6f6e9;color:#1f6b2f}
+.overlay{position:fixed;inset:0;z-index:20;display:flex}
+.shade{flex:1;border:0;background:rgba(20,20,30,.3)}
+.drawer{width:min(320px,86vw);height:100%;overflow:auto;background:#fff;padding:calc(24px + env(safe-area-inset-top)) 18px 24px;display:flex;flex-direction:column;gap:16px;box-shadow:8px 0 30px rgba(20,20,30,.14)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:560px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:90vh;overflow:auto}
+.handle{width:40px;height:5px;border-radius:3px;background:var(--bd);align-self:center}
+.seg{display:grid;background:#f2f2f4;border-radius:14px;padding:4px;gap:4px}
+.seg button{height:38px;border:0;border-radius:11px;background:none;color:var(--sub);font-size:13px;font-weight:600}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,20,30,.12)}
+.fchip{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--bd);background:#fff;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.fchip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.stat{background:#f5f5f7;border-radius:14px;padding:10px 12px}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:12px;color:var(--sub)}
+.radio{min-height:44px;padding:0 10px;border:0;border-radius:12px;background:none;display:flex;align-items:center;gap:10px;text-align:left;font-size:15px;width:100%}
+.radio.on{background:#f2f2f4;font-weight:600}
+.ring{width:18px;height:18px;border-radius:9px;border:2px solid #b8b8c0;flex:0 0 18px}
+.radio.on .ring{border:6px solid #26282d}
+.setup{padding:calc(40px + env(safe-area-inset-top)) 22px 30px;display:flex;flex-direction:column;gap:14px}
+.setup input{height:50px;border:1px solid var(--bd);border-radius:14px;padding:0 14px;background:#fff;font-size:16px}
+.note{font-size:13px;color:var(--sub);line-height:1.5}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;background:#26282d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+"use strict";
+const GIST_FILE = "kobowords.json", GIST_DESC = "Kobo words (sync)";
+const LANG_NAMES = { TR: "Türkçe", EN: "English", RU: "Русский", PL: "Polski", DE: "Deutsch", ES: "Español",
+  FR: "Français", AZ: "Azərbaycan", UK: "Українська", IT: "Italiano", Wiki: "Wiktionary" };
+const STATUS = { new: "New", hard: "Hard", keep: "Keep", learned: "Learned" };
+const LEARN_DAYS = [4, 10, 25, 60];
+const DAY = 86400;
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("kw_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("kw_" + k, JSON.stringify(v)); } catch (e) {} },
+};
+
+const S = {
+  token: store.get("token", ""), gistId: store.get("gist", ""), data: store.get("data", null),
+  pending: store.get("pending", { status: {}, deleted: {} }),
+  lang: store.get("lang", ""), dir: store.get("dir", "fwd"), demo: store.get("demo", false),
+  view: "home", q: "", f: { kind: "all", book: "all", status: [], type: [] },
+  wordKey: null, wTab: null, menu: false, filter: false,
+  quiz: null, syncing: false, lastSync: store.get("lastSync", 0),
+};
+
+const norm = (t) => (t || "").toLowerCase().trim().replace(/\s+/g, " ");
+const now = () => Math.floor(Date.now() / 1000);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const words = () => (S.data && S.data.words) || [];
+const statusOf = (w) => w.status || "new";
+
+function toast(msg, ms) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms || 2400);
+}
+
+// ------------------------------------------------------------ GitHub
+async function gh(path, opts) {
+  const r = await fetch("https://api.github.com" + path, Object.assign({
+    headers: { Authorization: "token " + S.token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+    cache: "no-store",
+  }, opts || {}));
+  if (r.status === 401) throw new Error("GitHub refused the token. Check it in the menu.");
+  if (!r.ok) throw new Error("GitHub error " + r.status);
+  return r.json();
+}
+async function findGist() {
+  if (S.gistId) return S.gistId;
+  const list = await gh("/gists?per_page=100");
+  const g = list.find((x) => x.description === GIST_DESC && x.files && x.files[GIST_FILE]);
+  if (!g) throw new Error("No synced words yet. Save a word on the Kobo and tap “Sync with phone now”.");
+  S.gistId = g.id; store.set("gist", g.id);
+  return g.id;
+}
+async function fetchRemote() {
+  const id = await findGist();
+  const g = await gh("/gists/" + id);
+  const f = g.files[GIST_FILE];
+  let content = f.content;
+  if (f.truncated && f.raw_url) content = await (await fetch(f.raw_url, { cache: "no-store" })).text();
+  return JSON.parse(content || "{}");
+}
+function applyPending(data) {
+  data.words = data.words || []; data.deleted = data.deleted || {};
+  for (const [k, t] of Object.entries(S.pending.deleted)) { data.deleted[k] = Math.max(data.deleted[k] || 0, t); }
+  data.words = data.words.filter((w) => !S.pending.deleted[norm(w.text)]);
+  for (const w of data.words) {
+    const p = S.pending.status[norm(w.text)];
+    if (p && (p.status_updated || 0) >= (w.status_updated || 0)) Object.assign(w, p);
+  }
+  return data;
+}
+async function sync(quiet) {
+  if (S.demo) { if (!quiet) toast("Sample words: nothing to sync"); return; }
+  if (!S.token || S.syncing) return;
+  S.syncing = true; render();
+  try {
+    let data = applyPending(await fetchRemote());
+    const hasPending = Object.keys(S.pending.status).length || Object.keys(S.pending.deleted).length;
+    if (hasPending) {
+      data.updated = now();
+      await gh("/gists/" + S.gistId, { method: "PATCH", body: JSON.stringify({ files: { [GIST_FILE]: { content: JSON.stringify(data) } } }) });
+      S.pending = { status: {}, deleted: {} }; store.set("pending", S.pending);
+    }
+    S.data = data; store.set("data", data);
+    S.lastSync = Date.now(); store.set("lastSync", S.lastSync);
+    if (!quiet) toast(words().length + " words synced");
+  } catch (e) {
+    if (!quiet || !S.data) toast(e.message, 4000);
+  }
+  S.syncing = false; render();
+}
+let pushTimer = null;
+function schedulePush() { clearTimeout(pushTimer); pushTimer = setTimeout(() => sync(true), 1500); }
+
+// ------------------------------------------------------------ word helpers
+function labels() {
+  const seen = new Set(), out = [];
+  for (const w of words()) for (const k of (w.meaning_order || Object.keys(w.meanings || {}))) if (!seen.has(k)) { seen.add(k); out.push(k); }
+  for (const w of words()) for (const k of Object.keys(w.meanings || {})) if (!seen.has(k)) { seen.add(k); out.push(k); }
+  return out;
+}
+function curLang() {
+  const ls = labels();
+  if (S.lang && ls.includes(S.lang)) return S.lang;
+  return ls.includes("TR") ? "TR" : (ls[0] || "TR");
+}
+function meaningIn(w, lang) {
+  const m = w.meanings || {};
+  if (m[lang]) return m[lang];
+  const order = w.meaning_order || Object.keys(m);
+  for (const k of order) if (m[k] && k !== "Wiki") return m[k];
+  return m[order[0]] || "";
+}
+function short(text, n) {
+  let t = (text || "").replace(/\s+/g, " ").trim();
+  t = t.replace(/^\S+\s+\([^)]{1,30}\),?\s*/, "").replace(/^(n|v|a|adj|adv|v\. ?t|v\. ?i)\.\s*/i, "").replace(/^\[[^\]]{0,120}\]\s*/, "");
+  return t.length > (n || 90) ? t.slice(0, n || 90).replace(/\s+\S*$/, "") + "…" : t;
+}
+const typeOf = (w) => w.kind === "word" ? (w.pos || "word") : w.kind;
+function dayLabel(ts) {
+  if (!ts) return "Earlier";
+  const d = new Date(ts * 1000), t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.floor((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (diff <= 0) return "Today"; if (diff === 1) return "Yesterday";
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "long" });
+}
+const books = () => [...new Set(words().map((w) => w.book).filter(Boolean))].sort();
+
+function filtered() {
+  const q = norm(S.q), lang = curLang(), f = S.f;
+  return words().filter((w) => {
+    if (q && !norm(w.text + " " + Object.values(w.meanings || {}).join(" ")).includes(q)) return false;
+    if (f.kind !== "all" && w.kind !== f.kind) return false;
+    if (f.book !== "all" && w.book !== f.book) return false;
+    if (f.status.length && !f.status.includes(statusOf(w))) return false;
+    if (f.type.length && !f.type.includes(typeOf(w))) return false;
+    return true;
+  }).sort((a, b) => (b.created || 0) - (a.created || 0));
+}
+
+// ------------------------------------------------------------ scheduling
+function isDue(w) { return statusOf(w) === "new" || statusOf(w) === "hard" || !w.next_due || w.next_due <= now(); }
+function quizSet(size) {
+  const rank = { hard: 0, new: 1, keep: 2, learned: 3 };
+  return words().filter(isDue).sort((a, b) => (rank[statusOf(a)] - rank[statusOf(b)]) || ((a.next_due || 0) - (b.next_due || 0))).slice(0, size);
+}
+function grade(w, st) {
+  const t = now();
+  const lt = st === "learned" ? (w.learned_times || 0) + 1 : (st === "hard" ? 0 : (w.learned_times || 0));
+  const next = st === "hard" ? t : st === "keep" ? t + 2 * DAY : t + LEARN_DAYS[Math.min(lt - 1, LEARN_DAYS.length - 1)] * DAY;
+  const p = { status: st, learned_times: lt, next_due: next, status_updated: t, quizzed: (w.quizzed || 0) + 1 };
+  Object.assign(w, p);
+  S.pending.status[norm(w.text)] = p; store.set("pending", S.pending); store.set("data", S.data);
+}
+function learnedWhen(w) { return "in " + LEARN_DAYS[Math.min(w.learned_times || 0, LEARN_DAYS.length - 1)] + " days"; }
+function nextText(w) {
+  const s = statusOf(w);
+  if (s === "new") return "not quizzed yet";
+  if (s === "hard") return "in next quiz";
+  const d = Math.max(0, Math.round(((w.next_due || 0) - now()) / DAY));
+  return d <= 0 ? "due now" : "again in " + d + (d === 1 ? " day" : " days");
+}
+
+// ------------------------------------------------------------ icons
+const I = {
+  menu: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6b75" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  filter: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+};
+
+// ------------------------------------------------------------ views
+function render() {
+  const app = document.getElementById("app");
+  if (!S.token && !S.demo) { app.innerHTML = vSetup(); return bind(); }
+  let html = "";
+  if (S.view === "home") html = vHome();
+  else if (S.view === "word") html = vWord();
+  else if (S.view === "quiz") html = vQuizPick();
+  else if (S.view === "card") html = vCard();
+  else if (S.view === "done") html = vDone();
+  if (S.menu) html += vMenu();
+  if (S.filter) html += vFilter();
+  app.innerHTML = html;
+  bind();
+}
+
+function vSetup() {
+  return `<div class="setup">
+    <div style="font-size:28px;font-weight:700">Kobo words</div>
+    <p class="note">Paste the same GitHub token you put on your Kobo (in <b>kobowords_token.txt</b>). It stays only on this phone.</p>
+    <input id="tok" type="password" autocomplete="off" placeholder="ghp_…" aria-label="GitHub token">
+    <button class="primary" data-a="connect">Connect</button>
+    <button class="ghost" data-a="demo">Try with sample words</button>
+    <p class="note">Tip: after connecting, add this page to your home screen (Share → Add to Home Screen).</p>
+  </div>`;
+}
+
+function activeChips() {
+  const f = S.f, out = [];
+  const kinds = { word: "Words", phrase: "Phrases", sentence: "Sentences" };
+  if (f.kind !== "all") out.push(["kind", f.kind, kinds[f.kind]]);
+  if (f.book !== "all") out.push(["book", f.book, f.book]);
+  f.status.forEach((s) => out.push(["status", s, STATUS[s]]));
+  f.type.forEach((t) => out.push(["type", t, t[0].toUpperCase() + t.slice(1)]));
+  return out;
+}
+
+function vHome() {
+  const list = filtered(), lang = curLang(), chips = activeChips();
+  const groups = [];
+  for (const w of list) {
+    const d = dayLabel(w.created);
+    let g = groups[groups.length - 1];
+    if (!g || g.d !== d) groups.push(g = { d, items: [] });
+    g.items.push(w);
+  }
+  return `<header>
+    <div class="row">
+      <button class="ibtn" data-a="menu" aria-label="Menu and stats">${I.menu}</button>
+      <label class="search">${I.search}<input id="q" type="search" placeholder="Search words, meanings…" value="${esc(S.q)}" aria-label="Search words"></label>
+      <button class="ibtn" data-a="filter" aria-label="Filters" style="${chips.length ? "background:#ececef" : ""}">${I.filter}${chips.length ? `<span class="badge">${chips.length}</span>` : ""}</button>
+    </div>
+    ${chips.length ? `<div class="chips">${chips.map(([k, v, l]) => `<button class="chip" data-a="unchip" data-k="${k}" data-v="${esc(v)}" aria-label="Remove filter ${esc(l)}">${esc(l)}${I.x}</button>`).join("")}</div>` : ""}
+  </header>
+  <main>
+    ${S.syncing && !words().length ? `<p class="empty">Loading your words…</p>` : ""}
+    ${!S.syncing && !words().length ? `<p class="empty">No words yet. Tap ☆ on a word on your Kobo, then “Sync with phone now”.</p>` : ""}
+    ${words().length && !list.length ? `<p class="empty">No words match. Try another search or filter.</p>` : ""}
+    ${groups.map((g) => `<h2 class="day">${esc(g.d)}</h2><div class="group">${g.items.map((w) => `
+      <button class="item" data-a="open" data-k="${esc(norm(w.text))}">
+        <span class="dot ${statusOf(w)}" role="img" aria-label="${STATUS[statusOf(w)]}"></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span class="w ${w.kind === "sentence" ? "s" : ""}">${esc(w.text)}</span>
+          <span class="m">${esc(short(meaningIn(w, lang), 110))}</span>
+        </span>
+        <span class="type">${esc(typeOf(w))}</span>
+      </button>`).join("")}</div>`).join("")}
+  </main>
+  <div class="quizbar"><button class="primary" data-a="quiz" ${words().length ? "" : "disabled"}>Quiz</button></div>`;
+}
+
+function vWord() {
+  const w = words().find((x) => norm(x.text) === S.wordKey);
+  if (!w) { S.view = "home"; return vHome(); }
+  const m = w.meanings || {};
+  const tabs = (w.meaning_order && w.meaning_order.length ? w.meaning_order : Object.keys(m)).filter((k) => m[k]);
+  const tab = tabs.includes(S.wTab) ? S.wTab : (tabs.includes(curLang()) ? curLang() : tabs[0]);
+  const s = statusOf(w);
+  return `<div class="back"><button class="ibtn" data-a="home" aria-label="Back">${I.back}</button><div class="t">${esc(w.book || "")}</div></div>
+  <main style="display:flex;flex-direction:column;gap:12px;padding-bottom:120px">
+    <div class="card">
+      <div class="meta">${esc(typeOf(w))} · ${STATUS[s]} · ${esc(nextText(w))}</div>
+      <div class="big ${w.kind === "sentence" ? "s" : ""}"><span class="dot big ${s}" role="img" aria-label="${STATUS[s]}"></span>${esc(w.text)}</div>
+      ${w.ipa ? `<div style="color:var(--sub)">${esc(w.ipa)}</div>` : ""}
+      <div style="height:1px;background:var(--line);margin:4px 0"></div>
+      ${tabs.length > 1 ? `<div class="tabs" role="tablist">${tabs.map((t) => `<button class="tab ${t === tab ? "on" : ""}" role="tab" aria-selected="${t === tab}" data-a="wtab" data-v="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}
+      <div class="lbl">${esc(LANG_NAMES[tab] || tab || "")}</div>
+      <div class="mean">${esc(m[tab] || "No meaning saved.")}</div>
+    </div>
+    ${w.context ? `<div class="quote"><q>${esc(w.context)}</q><div>${esc(w.book || "")}${w.page ? " · page " + esc(w.page) : ""} · saved ${esc(dayLabel(w.created).toLowerCase())}</div></div>` : ""}
+    <p class="meta" style="margin:2px 4px">Status is set in quizzes.</p>
+    <button class="ghost danger" data-a="delete" data-k="${esc(S.wordKey)}">Delete word</button>
+  </main>
+  <div class="quizbar"><button class="primary" data-a="quiz">Quiz</button></div>`;
+}
+
+function mixHtml(set) {
+  return ["hard", "new", "keep", "learned"].map((k) => [k, set.filter((w) => statusOf(w) === k).length])
+    .filter(([, n]) => n).map(([k, n]) => `<span role="img" aria-label="${n} ${STATUS[k]}"><i class="${k}"></i>${n}</span>`).join("");
+}
+function vQuizPick() {
+  const shortSet = quizSet(10), longSet = quizSet(25), lang = curLang();
+  const dirTxt = S.dir === "rev" ? (LANG_NAMES[lang] || lang) + " → English" : "English → " + (LANG_NAMES[lang] || lang);
+  return `<div class="back"><button class="ibtn" data-a="home" aria-label="Back">${I.back}</button><div class="t">Quiz</div></div>
+  <main style="display:flex;flex-direction:column;gap:12px">
+    ${shortSet.length ? `
+    <button class="qopt dark" data-a="start" data-n="10"><span class="h"><b>Short</b><span>~${Math.max(1, Math.round(shortSet.length / 3))} min</span></span><span>${shortSet.length} words</span><span class="mix">${mixHtml(shortSet)}</span></button>
+    ${longSet.length > shortSet.length ? `<button class="qopt" data-a="start" data-n="25"><span class="h"><b>Long</b><span>~${Math.max(1, Math.round(longSet.length / 3))} min</span></span><span>${longSet.length} words</span><span class="mix">${mixHtml(longSet)}</span></button>` : ""}
+    <p class="note" style="margin:4px">Picked for you: hard words first, then new ones, then words due again.</p>`
+    : `<p class="empty">Nothing to review right now. 🎉<br>Come back tomorrow, or save new words on your Kobo.</p>`}
+    <button class="ghost" data-a="menu" style="display:flex;justify-content:space-between;align-items:center"><span><span style="color:var(--sub);font-weight:400">Tested as </span>${esc(dirTxt)}</span><span style="color:var(--sub);font-weight:400;font-size:13px">Change in ☰</span></button>
+  </main>`;
+}
+
+function optionsFor(w, lang, rev) {
+  const pool = words().filter((x) => norm(x.text) !== norm(w.text));
+  const same = pool.filter((x) => x.kind === w.kind), other = pool.filter((x) => x.kind !== w.kind);
+  const pick = same.concat(other).sort(() => Math.random() - 0.5).slice(0, 2);
+  const ans = (x) => rev ? x.text : short(meaningIn(x, lang), 80);
+  const opts = pick.map(ans); opts.splice(Math.floor(Math.random() * 3), 0, ans(w));
+  return opts;
+}
+function vCard() {
+  const Q = S.quiz, w = Q.set[Q.i], lang = curLang(), rev = S.dir === "rev", s = statusOf(w);
+  const front = rev ? short(meaningIn(w, lang), 120) : w.text;
+  const back = rev ? w.text : meaningIn(w, lang);
+  const ctx = !rev && w.context && w.kind !== "sentence" ? w.context.replace(new RegExp(w.text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "_____") : "";
+  if (Q.suggest && !Q.opts) Q.opts = optionsFor(w, lang, rev);
+  const right = rev ? w.text : short(meaningIn(w, lang), 80);
+  return `<div class="back"><button class="ibtn" data-a="quiz" aria-label="Back">${I.back}</button><div class="t">${Q.label} · ${Q.i + 1} / ${Q.set.length}</div></div>
+  <main style="display:flex;flex-direction:column;gap:12px;padding-bottom:40px">
+    <div class="prog"><div style="width:${Math.round(((Q.i + (Q.flipped ? 1 : 0.4)) / Q.set.length) * 100)}%"></div></div>
+    <div class="card" style="box-shadow:0 6px 24px rgba(20,20,30,.07);border-radius:24px">
+      <div class="meta">${esc(typeOf(w))} · ${esc(w.book || "")}</div>
+      <div class="big ${rev || w.kind === "sentence" ? "s" : ""}"><span class="dot big ${s}" role="img" aria-label="${STATUS[s]}"></span>${esc(front)}</div>
+      ${ctx ? `<p style="margin:0;font-style:italic;color:#3a3a44;line-height:1.5">${esc(ctx)}</p>` : ""}
+      ${Q.suggest ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">${Q.opts.map((o, i) => {
+        const cls = Q.picked == null ? "" : (o === right ? "right" : (Q.picked === i ? "wrong" : ""));
+        return `<button class="opt ${cls}" data-a="pick" data-i="${i}"><span style="flex:1">${esc(o)}</span><b>${cls === "right" ? "✓" : cls === "wrong" ? "✕" : ""}</b></button>`;
+      }).join("")}</div>` : ""}
+      ${Q.flipped ? `<div style="border-top:1px dashed var(--bd);padding-top:12px"><div class="mean" style="font-weight:600">${esc(back)}</div></div>` : ""}
+    </div>
+    ${!Q.flipped ? `<div class="grid2"><button class="ghost" style="height:54px" data-a="suggest" ${Q.suggest ? "disabled" : ""}>Suggestions</button><button class="dark" data-a="flip">Show answer</button></div>`
+      : `<div class="grid3">
+        <button class="grade g-hard" data-a="grade" data-v="hard">Hard<small>next quiz</small></button>
+        <button class="grade g-keep" data-a="grade" data-v="keep">Keep<small>in 2 days</small></button>
+        <button class="grade g-learned" data-a="grade" data-v="learned">Learned<small>${learnedWhen(w)}</small></button>
+      </div>`}
+  </main>`;
+}
+function vDone() {
+  const r = S.quiz.results;
+  return `<div class="back"><button class="ibtn" data-a="home" aria-label="Back">${I.back}</button><div class="t">Quiz</div></div>
+  <main><div style="padding-top:60px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+    <div style="font-size:26px;font-weight:700">Quiz done</div>
+    <div style="color:var(--sub)">${r.length} words reviewed</div>
+    <div class="mix" style="font-size:15px;gap:16px">${["learned", "keep", "hard"].map((k) => `<span role="img" aria-label="${r.filter((x) => x === k).length} ${STATUS[k]}"><i class="${k}"></i>${r.filter((x) => x === k).length}</span>`).join("")}</div>
+    <button class="ghost" style="margin-top:16px" data-a="home">Back to words</button>
+  </div></main>`;
+}
+
+function vMenu() {
+  const ws = words(), lang = curLang();
+  const kinds = [["word", "words"], ["phrase", "phrases"], ["sentence", "sentences"]].map(([k, l]) => [ws.filter((w) => w.kind === k).length, l]);
+  const st = ["learned", "keep", "hard", "new"].map((k) => [k, ws.filter((w) => statusOf(w) === k).length]);
+  const ls = labels();
+  const ago = S.lastSync ? Math.round((Date.now() - S.lastSync) / 60000) : null;
+  return `<div class="overlay"><aside class="drawer" aria-label="Kobo words info">
+    <div><div style="font-size:22px;font-weight:700">Kobo words</div>
+      <div class="meta" style="margin-top:2px">${S.demo ? "Sample words" : (S.syncing ? "Syncing…" : ago == null ? "Not synced yet" : "Synced with Kobo · " + (ago < 1 ? "just now" : ago < 60 ? ago + " min ago" : Math.round(ago / 60) + " h ago"))}</div></div>
+    <div class="grid3">${kinds.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="lbl">Progress</div>
+      <div style="height:10px;border-radius:5px;overflow:hidden;display:flex;background:#f2f2f4">${st.map(([k, n]) => n ? `<span class="${k}" style="flex:${n}"></span>` : "").join("")}</div>
+      ${st.map(([k, n]) => `<div style="display:flex;align-items:center;gap:8px;font-size:14px"><span class="dot ${k}" style="margin:0;width:10px;height:10px;border-radius:5px;flex-basis:10px"></span><span style="flex:1">${STATUS[k]}</span><b>${n}</b></div>`).join("")}
+    </div>
+    <div style="font-size:14px;color:#3a3a44">${books().length} books · ${ws.length} saved</div>
+    ${ls.length ? `<div style="display:flex;flex-direction:column;gap:6px">
+      <div class="lbl">Language for meanings &amp; quizzes</div>
+      <div role="radiogroup">${ls.map((l) => `<button class="radio ${l === lang ? "on" : ""}" role="radio" aria-checked="${l === lang}" data-a="lang" data-v="${esc(l)}"><span class="ring"></span><span style="flex:1">${esc(LANG_NAMES[l] || l)}</span><span class="meta">${esc(l)}</span></button>`).join("")}</div>
+      <div class="seg" style="grid-template-columns:1fr 1fr;margin-top:4px">
+        <button class="${S.dir === "fwd" ? "on" : ""}" data-a="dir" data-v="fwd">EN → ${esc(lang)}</button>
+        <button class="${S.dir === "rev" ? "on" : ""}" data-a="dir" data-v="rev">${esc(lang)} → EN</button>
+      </div>
+      <div class="meta">Same dictionaries as on your Kobo. Add more there.</div>
+    </div>` : ""}
+    <button class="ghost" data-a="sync">${S.syncing ? "Syncing…" : "Sync now"}</button>
+    <button class="ghost" data-a="logout" style="margin-top:auto;font-weight:500">${S.demo ? "Leave sample mode" : "Change token"}</button>
+  </aside><button class="shade" data-a="closemenu" aria-label="Close menu"></button></div>`;
+}
+
+function vFilter() {
+  const f = S.f, n = filtered().length;
+  const types = [...new Set(words().map(typeOf))].filter((t) => !["phrase", "sentence"].includes(t)).sort();
+  return `<div class="overlay" style="flex-direction:column"><button class="shade" data-a="closefilter" aria-label="Close filters"></button></div>
+  <div class="sheet" role="dialog" aria-label="Filter words">
+    <div class="handle"></div>
+    <div style="font-size:19px;font-weight:700">Filter</div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Show</div>
+      <div class="seg" style="grid-template-columns:repeat(4,1fr)">${[["all", "All"], ["word", "Words"], ["phrase", "Phrases"], ["sentence", "Sentences"]].map(([k, l]) => `<button class="${f.kind === k ? "on" : ""}" data-a="fkind" data-v="${k}">${l}</button>`).join("")}</div></div>
+    <label style="display:flex;flex-direction:column;gap:8px" class="lbl">Book
+      <select id="fbook" style="height:48px;border:1px solid var(--bd);border-radius:14px;padding:0 12px;background:#fff;font-size:15px;font-weight:500;color:var(--ink)">
+        <option value="all">All books</option>${books().map((b) => `<option value="${esc(b)}" ${f.book === b ? "selected" : ""}>${esc(b)}</option>`).join("")}
+      </select></label>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Status</div>
+      <div class="chips">${["new", "hard", "keep", "learned"].map((k) => `<button class="fchip ${f.status.includes(k) ? "on" : ""}" aria-pressed="${f.status.includes(k)}" data-a="fstatus" data-v="${k}"><span class="dot ${k}" style="margin:0;width:9px;height:9px;border-radius:5px;flex-basis:9px;align-self:center"></span>${STATUS[k]}</button>`).join("")}</div></div>
+    ${types.length ? `<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Word type</div>
+      <div class="chips">${types.map((t) => `<button class="fchip ${f.type.includes(t) ? "on" : ""}" aria-pressed="${f.type.includes(t)}" data-a="ftype" data-v="${esc(t)}">${esc(t[0].toUpperCase() + t.slice(1))}</button>`).join("")}</div></div>` : ""}
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:4px">
+      <button class="ghost" style="height:52px" data-a="freset">Reset</button>
+      <button class="dark" style="height:52px" data-a="closefilter">Show ${n}</button>
+    </div>
+  </div>`;
+}
+
+// ------------------------------------------------------------ events
+function toggle(arr, v) { return arr.includes(v) ? arr.filter((x) => x !== v) : arr.concat([v]); }
+function bind() {
+  const q = document.getElementById("q");
+  if (q) q.oninput = (e) => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
+  const fb = document.getElementById("fbook");
+  if (fb) fb.onchange = (e) => { S.f.book = e.target.value; render(); };
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-a]"); if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v;
+  switch (a) {
+    case "connect": {
+      const t = (document.getElementById("tok").value || "").trim();
+      if (!t) return toast("Paste your token first");
+      S.token = t; S.demo = false; S.gistId = ""; store.set("token", t); store.set("demo", false); store.set("gist", "");
+      render(); sync(false); break;
+    }
+    case "demo": S.demo = true; store.set("demo", true); S.data = sampleData(); render(); break;
+    case "logout":
+      if (!confirm(S.demo ? "Leave sample mode?" : "Remove the token from this phone?")) return;
+      S.token = ""; S.demo = false; S.data = null; S.menu = false; S.gistId = "";
+      ["token", "demo", "data", "gist"].forEach((k) => store.set(k, k === "demo" ? false : ""));
+      render(); break;
+    case "menu": S.menu = true; render(); break;
+    case "closemenu": S.menu = false; render(); break;
+    case "filter": S.filter = true; render(); break;
+    case "closefilter": S.filter = false; render(); break;
+    case "unchip": { const k = el.dataset.k; if (k === "kind") S.f.kind = "all"; else if (k === "book") S.f.book = "all"; else S.f[k] = S.f[k].filter((x) => x !== v); render(); break; }
+    case "fkind": S.f.kind = v; render(); break;
+    case "fstatus": S.f.status = toggle(S.f.status, v); render(); break;
+    case "ftype": S.f.type = toggle(S.f.type, v); render(); break;
+    case "freset": S.f = { kind: "all", book: "all", status: [], type: [] }; render(); break;
+    case "open": S.view = "word"; S.wordKey = el.dataset.k; S.wTab = null; render(); window.scrollTo(0, 0); break;
+    case "wtab": S.wTab = v; render(); break;
+    case "home": S.view = "home"; render(); break;
+    case "delete": {
+      if (!confirm("Delete this word on the phone and the Kobo?")) return;
+      const k = el.dataset.k; S.data.words = S.data.words.filter((w) => norm(w.text) !== k);
+      S.pending.deleted[k] = now(); store.set("pending", S.pending); store.set("data", S.data);
+      S.view = "home"; render(); schedulePush(); break;
+    }
+    case "quiz": S.view = "quiz"; S.menu = false; render(); window.scrollTo(0, 0); break;
+    case "start": {
+      const n = +el.dataset.n; const set = quizSet(n);
+      S.quiz = { set, i: 0, flipped: false, suggest: false, picked: null, opts: null, results: [], label: n > 10 ? "Long quiz" : "Short quiz" };
+      S.view = "card"; render(); break;
+    }
+    case "suggest": S.quiz.suggest = true; render(); break;
+    case "pick": { const Q = S.quiz; if (Q.picked != null) return; Q.picked = +el.dataset.i; Q.flipped = true; render(); break; }
+    case "flip": S.quiz.flipped = true; render(); break;
+    case "grade": {
+      const Q = S.quiz; grade(Q.set[Q.i], v); Q.results.push(v);
+      if (Q.i + 1 >= Q.set.length) { S.view = "done"; schedulePush(); }
+      else { Object.assign(Q, { i: Q.i + 1, flipped: false, suggest: false, picked: null, opts: null }); }
+      render(); window.scrollTo(0, 0); break;
+    }
+    case "lang": S.lang = v; store.set("lang", v); render(); break;
+    case "dir": S.dir = v; store.set("dir", v); render(); break;
+    case "sync": sync(false); break;
+  }
+});
+
+function sampleData() {
+  const t = now();
+  const w = (text, kind, pos, tr, en, book, ago, status, extra) => Object.assign({ text, kind, pos, book, created: t - ago * DAY, status,
+    meanings: { TR: tr, EN: en }, meaning_order: ["TR", "EN"], context: extra && extra.ctx, page: extra && extra.page, learned_times: status === "learned" ? 1 : 0,
+    next_due: status === "learned" ? t + 3 * DAY : status === "keep" ? t + DAY : t }, extra || {});
+  return { words: [
+    w("acknowledged", "word", "verb", "kabul edilmiş, genel kabul görmüş", "Accepted or admitted as true by most people.", "Pride and Prejudice", 0, "new", { ipa: "/əkˈnɒl.ɪdʒd/", ctx: "It is a truth universally acknowledged…", page: 3 }),
+    w("grove", "word", "noun", "koru, ağaçlık", "A small group of trees.", "Chronicle of a Death Foretold", 0, "new", { ipa: "(grōv)", ctx: "He'd dreamed he was going through a grove of timber trees…", page: 4 }),
+    w("drizzle", "word", "verb", "çiselemek", "To rain gently in very small drops.", "Chronicle of a Death Foretold", 0, "hard", { ctx: "…where a gentle drizzle was falling…", page: 4 }),
+    w("grove of timber", "phrase", "phrase", "kereste ağaçları korusu", "", "Chronicle of a Death Foretold", 0, "new"),
+    w("rightful", "word", "adjective", "haklı, meşru", "Having a legal or moral right to something.", "Pride and Prejudice", 1, "keep"),
+    w("ardent", "word", "adjective", "ateşli, tutkulu", "Very enthusiastic or passionate.", "Frankenstein", 1, "hard"),
+    w("wretched", "word", "adjective", "sefil, perişan", "In a very unhappy or unfortunate state.", "Frankenstein", 3, "learned"),
+    w("Nothing is so painful to the human mind as a great and sudden change.", "sentence", "sentence", "Hiçbir şey insan zihnine büyük ve ani bir değişiklik kadar acı vermez.", "", "Frankenstein", 3, "learned"),
+  ] };
+}
+
+render();
+if (S.token && !S.demo) sync(true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.token && !S.demo) sync(true); });
+</script>
+</body>
+</html>
